@@ -20,9 +20,11 @@ export default class extends Controller {
     } else if (this.selected.size < this.pickCount) {
       this.selected.add(id)
       el.classList.add("card--selected")
-    } else if (this.pickCount === 1) {
-      this.cardTargets.forEach(c => c.classList.remove("card--selected"))
-      this.selected.clear()
+    } else {
+      const lastId = [...this.selected][this.selected.size - 1]
+      this.selected.delete(lastId)
+      const lastEl = this.cardTargets.find(c => c.dataset.cardId === lastId)
+      if (lastEl) lastEl.classList.remove("card--selected")
       this.selected.add(id)
       el.classList.add("card--selected")
     }
