@@ -70,7 +70,7 @@ class SubmissionsController < ApplicationController
       locals: { room: room }
     )
 
-    StartRoundJob.set(wait: 6.seconds).perform_later(room.id)
+    StartRoundJob.perform_later(room.id)
     head :ok
   end
 
