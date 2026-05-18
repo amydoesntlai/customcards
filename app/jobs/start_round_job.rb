@@ -31,13 +31,7 @@ class StartRoundJob < ApplicationJob
     return false unless winner_grp && winner_grp.score >= room.rounds_to_win
 
     room.update!(status: "finished")
-    ActionCable.server.broadcast(room.broadcast_stream, {
-      type: "game_over",
-      winner: winner_grp.user.username,
-      final_scores: room.active_players.order(score: :desc).map { |grp|
-        { username: grp.user.username, score: grp.score }
-      }
-    })
+    Turbo::StreamsChannel.broadcast_refresh_to(room.broadcast_stream)
     true
   end
 
