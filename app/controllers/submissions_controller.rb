@@ -56,16 +56,12 @@ class SubmissionsController < ApplicationController
 
     submission.mark_winner!
 
-    scores = room.active_players.order(score: :desc).map { |grp|
-      { username: grp.user.username, score: grp.score }
-    }
-
-    ActionCable.server.broadcast(room.broadcast_stream, {
-      type: "round_complete",
-      winner: submission.user.username,
-      winning_cards: submission.card_texts,
-      scores: scores
-    })
+    Turbo::StreamsChannel.broadcast_replace_to(
+      room.broadcast_stream,
+      target: "round-result",
+      partial: "game/round_result",
+      locals: { winner: submission.user.username, winning_cards: submission.card_texts }
+    )
 
     Turbo::StreamsChannel.broadcast_update_to(
       room.broadcast_stream,
